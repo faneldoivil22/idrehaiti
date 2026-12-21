@@ -68,7 +68,7 @@ const fichiers = await reponse.json();
       const image = contenu.match(/^image:\s*["']?(.+?)["']?\s*$/m);
       const titre = contenu.match(/^titre:\s*["']?(.+?)["']?\s*$/m);
       const description = contenu.match(/^description:\s*["']?(.+?)["']?\s*$/m);
-
+const date = contenu.match(/^date:\s*["']?(.+?)["']?\s*$/m);
       if (!image) continue;
 
       const carte = document.createElement("article");
@@ -89,7 +89,11 @@ const fichiers = await reponse.json();
       if (description) {
         const p = document.createElement("p");
         p.textContent = description[1];
-        carte.appendChild(p);
+        carte.appendChild(p);if (date) {
+  const dateElement = document.createElement("small");
+  dateElement.textContent = date[1];
+  carte.appendChild(dateElement);
+        }
       }
 
       zone.appendChild(carte);
@@ -117,7 +121,6 @@ const fichiers = await reponse.json();
       const contenu = await fetch(fichier.download_url).then(r => r.text());
       const titre = contenu.match(/^titre:\s*["']?(.+?)["']?\s*$/m);
       const description = contenu.match(/^description:\s*["']?(.+?)["']?\s*$/m);
-const date = contenu.match(/^date:\s*["']?(.+?)["']?\s*$/m);
       const carte = document.createElement("article");
       carte.className = "card";
 
