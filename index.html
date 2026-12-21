@@ -117,7 +117,7 @@ const fichiers = await reponse.json();
       const contenu = await fetch(fichier.download_url).then(r => r.text());
       const titre = contenu.match(/^titre:\s*["']?(.+?)["']?\s*$/m);
       const description = contenu.match(/^description:\s*["']?(.+?)["']?\s*$/m);
-
+const date = contenu.match(/^date:\s*["']?(.+?)["']?\s*$/m);
       const carte = document.createElement("article");
       carte.className = "card";
 
@@ -128,8 +128,15 @@ const fichiers = await reponse.json();
       p.textContent = description ? description[1] : "";
 
       carte.appendChild(h3);
-      carte.appendChild(p);
-      zone.appendChild(carte);
+carte.appendChild(p);
+
+if (date) {
+  const dateElement = document.createElement("small");
+  dateElement.textContent = date[1];
+  carte.appendChild(dateElement);
+}
+
+zone.appendChild(carte);
     }
   } catch (erreur) {
     zone.textContent = "Impossible de charger les articles pour le moment.";
