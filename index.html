@@ -119,16 +119,27 @@ const fichiers = await reponse.json();
       if (!fichier.name.endsWith(".md")) continue;
 
       const contenu = await fetch(fichier.download_url).then(r => r.text());
-      const titre = contenu.match(/^titre:\s*["']?(.+?)["']?\s*$/m);
-      const description = contenu.match(/^description:\s*["']?(.+?)["']?\s*$/m);
+      const titre = contenu.match(/^title:\s*>-\s*\n((?:[ \t]+.*(?:\n|$))+)/m);
+const description = contenu.match(/^summary:\s*>-\s*\n((?:[ \t]+.*(?:\n|$))+)/m);
+const date = contenu.match(/^date:\s*(.+)$/m);
+const image = contenu.match(/^image:\s*(.+)$/m);
       const carte = document.createElement("article");
       carte.className = "card";
 
+if (image) {
+  const img = document.createElement("img");
+  img.src = image[1].trim();
+  img.alt = "Photo de l'article";
+  img.style.width = "100%";
+  img.style.borderRadius = "10px";
+  carte.appendChild(img);
+      }
+
       const h3 = document.createElement("h3");
-      h3.textContent = titre ? titre[1] : "Actualité IDRE";
+      h3.textContent = titre ? titre[1].replace(/^\s+|\s+$/gm, "").replace(/\n/g, " ") : "Actualité IDRE";
 
       const p = document.createElement("p");
-      p.textContent = description ? description[1] : "";
+      p.textContent = description ? description[1].replace(/^\s+|\s+$/gm, "").replace(/\n/g, " ") : "";
 
       carte.appendChild(h3);
 carte.appendChild(p);
