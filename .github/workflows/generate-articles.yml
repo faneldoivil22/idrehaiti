@@ -113,8 +113,16 @@ jobs:
           <a href="https://www.linkedin.com/sharing/share-offsite/?url={quote(url, safe='')}" target="_blank">LinkedIn</a>
           <a href="https://twitter.com/intent/tweet?url={quote(url, safe='')}&text={quote(titre)}" target="_blank">X</a>
           <button onclick="navigator.clipboard.writeText(window.location.href)">Copier le lien</button>
+<button onclick="partagerInstagram()">Partager sur Instagram</button>
           </div>
           </main>
+<script>
+function partagerInstagram() {{
+  navigator.clipboard.writeText(window.location.href)
+    .then(() => alert("Lien copié ! Ouvrez Instagram, créez une Story, ajoutez un sticker Lien et collez le lien de l'article IDRE."))
+    .catch(() => alert("Copiez le lien de cette page et collez-le dans le sticker Lien de votre Story Instagram."));
+}}
+</script>
           </body>
           </html>
           """
