@@ -119,6 +119,7 @@ const fichiers = await reponse.json();
       if (!fichier.name.endsWith(".md")) continue;
 
       const contenu = await fetch(fichier.download_url).then(r => r.text());
+      const corps = contenu.split("---").slice(2).join("---").trim();
       const titre = contenu.match(/^title:\s*>-\s*\n((?:[ \t]+.*(?:\n|$))+)/m);
 const description = contenu.match(/^summary:\s*>-\s*\n((?:[ \t]+.*(?:\n|$))+)/m);
 const date = contenu.match(/^date:\s*(.+)$/m);
@@ -143,7 +144,26 @@ if (image) {
 
       carte.appendChild(h3);
 carte.appendChild(p);
+const texteArticle = document.createElement("div");
+texteArticle.textContent = corps;
+texteArticle.style.whiteSpace = "pre-line";
+texteArticle.style.display = "none";
 
+const bouton = document.createElement("button");
+bouton.textContent = "Lire l’article";
+
+bouton.onclick = function() {
+  if (texteArticle.style.display === "none") {
+    texteArticle.style.display = "block";
+    bouton.textContent = "Fermer l’article";
+  } else {
+    texteArticle.style.display = "none";
+    bouton.textContent = "Lire l’article";
+  }
+};
+
+carte.appendChild(bouton);
+carte.appendChild(texteArticle);
 if (date) {
   const dateElement = document.createElement("small");
   dateElement.textContent = date[1];
