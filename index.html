@@ -153,13 +153,7 @@ const bouton = document.createElement("button");
 bouton.textContent = "Lire l’article";
 
 bouton.onclick = function() {
-  if (texteArticle.style.display === "none") {
-    texteArticle.style.display = "block";
-    bouton.textContent = "Fermer l’article";
-  } else {
-    texteArticle.style.display = "none";
-    bouton.textContent = "Lire l’article";
-  }
+  window.location.href = "/articles/" + fichier.name.replace(/\.md$/i, ".html");
 };
 
 carte.appendChild(bouton);
