@@ -1,0 +1,138 @@
+
+name: Generer automatiquement les pages des articles
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/articles/**'
+      - '.github/workflows/generate-articles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le site
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Installer PyYAML
+        run: pip install pyyaml
+
+      - name: Generer les pages HTML
+        run: |
+          python - <<'PY'
+          import os
+          import glob
+          import yaml
+          import html
+          from urllib.parse import quote
+
+          base = "https://idrehaiti.netlify.app"
+          os.makedirs("articles", exist_ok=True)
+
+          for fichier in glob.glob("content/articles/*.md"):
+              with open(fichier, encoding="utf-8") as f:
+                  contenu = f.read()
+
+              parties = contenu.split("---", 2)
+              if len(parties) < 3:
+                  continue
+
+              meta = yaml.safe_load(parties[1]) or {}
+              corps = parties[2].strip()
+
+              titre = str(meta.get("title", "Actualité IDRE"))
+              resume = str(meta.get("summary", "Actualité de l'IDRE"))
+              date = str(meta.get("date", ""))
+              image = str(meta.get("image", ""))
+
+              slug = os.path.splitext(os.path.basename(fichier))[0]
+              url = f"{base}/articles/{slug}.html"
+
+              if image.startswith("/"):
+                  image = base + image
+
+              titre_html = html.escape(titre)
+              resume_html = html.escape(resume)
+              corps_html = html.escape(corps)
+
+              page = f"""<!DOCTYPE html>
+          <html lang="fr">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>{titre_html} | IDRE</title>
+          <meta name="description" content="{resume_html}">
+          <meta property="og:type" content="article">
+          <meta property="og:title" content="{titre_html}">
+          <meta property="og:description" content="{resume_html}">
+          <meta property="og:url" content="{url}">
+          <meta property="og:image" content="{image}">
+          <meta name="twitter:card" content="summary_large_image">
+          <meta name="twitter:title" content="{titre_html}">
+          <meta name="twitter:description" content="{resume_html}">
+          <meta name="twitter:image" content="{image}">
+          <style>
+          body {{font-family:Arial,sans-serif;max-width:850px;margin:30px auto;padding:20px;line-height:1.7;color:#263746}}
+          header {{text-align:center;border-bottom:3px solid #16834a;padding-bottom:20px}}
+          header img {{width:110px;height:110px;object-fit:contain}}
+          h1 {{color:#146b45}}
+          .photo {{width:100%;border-radius:10px;margin-top:20px}}
+          .corps {{white-space:pre-line;margin-top:25px}}
+          .partage a,.partage button {{display:inline-block;margin:5px;padding:10px 14px;background:#146b45;color:white;border:0;border-radius:6px;text-decoration:none;cursor:pointer}}
+          </style>
+          </head>
+          <body>
+          <header>
+          <img src="{base}/logo-idre.png" alt="Logo officiel IDRE">
+          <h2>IDRE Haïti</h2>
+          <p>Initiative pour le Développement Rural et l’Épanouissement des Enfants</p>
+          </header>
+          <main>
+          <h1>{titre_html}</h1>
+          <p>{resume_html}</p>
+          <p>{html.escape(date)}</p>
+          <img class="photo" src="{html.escape(image, quote=True)}" alt="Photo de l'article">
+          <div class="corps">{corps_html}</div>
+          <h3>Partager cet article</h3>
+          <div class="partage">
+          <a href="https://www.facebook.com/sharer/sharer.php?u={quote(url, safe='')}" target="_blank">Facebook</a>
+          <a href="https://wa.me/?text={quote(titre + ' ' + url)}" target="_blank">WhatsApp</a>
+          <a href="https://t.me/share/url?url={quote(url, safe='')}&text={quote(titre)}" target="_blank">Telegram</a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url={quote(url, safe='')}" target="_blank">LinkedIn</a>
+          <a href="https://twitter.com/intent/tweet?url={quote(url, safe='')}&text={quote(titre)}" target="_blank">X</a>
+          <button onclick="navigator.clipboard.writeText(window.location.href)">Copier le lien</button>
+          </div>
+          </main>
+          </body>
+          </html>
+          """
+
+              sortie = f"articles/{slug}.html"
+              with open(sortie, "w", encoding="utf-8") as f:
+                  f.write(page)
+
+              print("Page créée :", sortie)
+          PY
+
+      - name: Enregistrer les nouvelles pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles/
+          if ! git diff --cached --quiet; then
+            git commit -m "Generation automatique des pages articles"
+            git push
+          fi
+          
