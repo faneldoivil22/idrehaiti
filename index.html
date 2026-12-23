@@ -177,17 +177,21 @@ chargerArticles();async function chargerRapports() {
   try {
     const url = "https://api.github.com/repos/faneldoivil22/idrehaiti/contents/content/reports?ref=main";
     const reponse = await fetch(url);
-if (!reponse.ok) throw new Error("Dossier indisponible");
-const fichiers = await reponse.json();
 
+    if (!reponse.ok) throw new Error("Dossier indisponible");
+
+    const fichiers = await reponse.json();
     zone.innerHTML = "";
 
     for (const fichier of fichiers) {
       if (!fichier.name.endsWith(".md")) continue;
 
       const contenu = await fetch(fichier.download_url).then(r => r.text());
-      const titre = contenu.match(/^titre:\s*["']?(.+?)["']?\s*$/m);
+
+      const titre = contenu.match(/^title:\s*["']?(.+?)["']?\s*$/m);
       const description = contenu.match(/^description:\s*["']?(.+?)["']?\s*$/m);
+      const date = contenu.match(/^date:\s*["']?(.+?)["']?\s*$/m);
+      const documentPDF = contenu.match(/^document:\s*["']?(.+?)["']?\s*$/m);
 
       const carte = document.createElement("article");
       carte.className = "card";
@@ -200,8 +204,26 @@ const fichiers = await reponse.json();
 
       carte.appendChild(h3);
       carte.appendChild(p);
+
+      if (date) {
+        const dateElement = document.createElement("small");
+        dateElement.textContent = date[1];
+        carte.appendChild(dateElement);
+      }
+
+      if (documentPDF) {
+        const bouton = document.createElement("a");
+        bouton.href = documentPDF[1].trim();
+        bouton.textContent = "Consulter le rapport PDF";
+        bouton.target = "_blank";
+        bouton.rel = "noopener noreferrer";
+        bouton.className = "btn";
+        carte.appendChild(bouton);
+      }
+
       zone.appendChild(carte);
     }
+
   } catch (erreur) {
     zone.textContent = "Impossible de charger les rapports pour le moment.";
   }
